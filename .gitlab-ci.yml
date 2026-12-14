@@ -1,33 +1,25 @@
 ---
-include:
-  - project: "inuits/gitlab-ci/pipeline-templates"
-    ref: "v4.1.0"
-    file:
-      - "/pipelines/customers/dams/deliver-multi-customer.yml"
-      - "/jobs/docker/build-pip.yml"
-
 variables:
-  PROJECT: "dams"
-  APPLICATION: "iiif-manifest-mapper"
+  UV_IMAGE_PREFIX: kearblx6.c1.gra9.container-registry.ovh.net/ghcr
 
-  HARBOR_PROJECT_DEV: elody-dams-dev
+include:
+  - component: $CI_SERVER_FQDN/rnd/inuits/dams/ci-components/build-security-deliver@v0.0.11
+    inputs:
+      # Literal on purpose: the sbom:attestation job defines its own IMAGE_NAME
+      # variable, so passing ${IMAGE_NAME} makes it reference itself.
+      image_name: dams-iiif-manfiest-mapper
+      dockerfile_path: docker/uv.Dockerfile
+      build_args:
+        - UV_IMAGE_PREFIX=${UV_IMAGE_PREFIX}
 
-customers:
-  parallel:
-    matrix:
-      - CUSTOMER:
-          - coghent
-          - digipolis
-          - vliz
-
-workflow:
-  rules:
-    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
-      when: always
-
-build:
-  rules:
-    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
-      when: always
-    - if: "$CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH"
-      when: manual
+  - component: $CI_SERVER_FQDN/rnd/inuits/dams/ci-components/deliver-customers@v0.0.11
+    inputs:
+      image_name: dams-iiif-manifest-mapper
+      values_key: .iiif-presentation
+      customers:
+        - CUSTOMER: digipolis-damsv2
+          VALUES_REPO: customers/digipolis/dams-v2/digipolis-dams-v2-helm-values
+        - CUSTOMER: vliz-dams
+          VALUES_REPO: customers/vliz/dams/vliz-dams-elody-helm-values
+        # - CUSTOMER: cultuurconnect-podiumnet
+        #   VALUES_REPO: customers/cultuur-connect/podiumnet/cultuur-connect-podiumnet-elody-helm-values
