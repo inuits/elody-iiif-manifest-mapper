@@ -7,8 +7,8 @@ include:
     inputs:
       # Literal on purpose: the sbom:attestation job defines its own IMAGE_NAME
       # variable, so passing ${IMAGE_NAME} makes it reference itself.
-      image_name: dams-iiif-manfiest-mapper
-      dockerfile_path: docker/uv.Dockerfile
+      image_name: dams-iiif-manifest-mapper
+      dockerfile_path: docker/Dockerfile
       build_args:
         - UV_IMAGE_PREFIX=${UV_IMAGE_PREFIX}
 
