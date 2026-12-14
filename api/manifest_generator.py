@@ -673,9 +673,9 @@ class ConfigurableManifestGenerator(BaseGenerator):
                 # and should be fixed, but fixing it should not break this
                 # replace
                 while next := response.get("next"):
-                    next = next.replace("/filter", "")
+                    next = next.split("?")[-1]
                     response = self._get_from_collection_api(
-                        f"/entities/{entity_id}{next}"
+                        f"/entities/{entity_id}/mediafiles?{next}"
                     )
                     results.extend(response.get("results", []))
 
