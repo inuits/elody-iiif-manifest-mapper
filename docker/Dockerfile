@@ -3,7 +3,7 @@ FROM python:3.12-alpine AS base-stage
 
 ENV FLASK_APP=app.py
 
-RUN adduser --disabled-password --home /app --shell /bin/bash app
+RUN RUN apk update && apk add git && adduser --disabled-password --home /app --shell /bin/bash app
 USER app
 WORKDIR /app
 
