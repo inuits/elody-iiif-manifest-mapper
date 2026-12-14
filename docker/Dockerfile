@@ -4,6 +4,12 @@ FROM python:3.12-alpine AS base-stage
 ENV FLASK_APP=app.py
 
 RUN apk update && apk add git && adduser --disabled-password --home /app --shell /bin/bash app
+
+RUN --mount=type=secret,id=PIP_INDEX_URL,uid=1000 \
+  --mount=type=secret,id=PIP_TRUSTED_HOST,uid=1000 \
+  export PIP_INDEX_URL="$(cat /run/secrets/PIP_INDEX_URL)" \
+  PIP_TRUSTED_HOST="$(cat /run/secrets/PIP_TRUSTED_HOST)" && \
+  pip install --upgrade pip
 USER app
 WORKDIR /app
 
